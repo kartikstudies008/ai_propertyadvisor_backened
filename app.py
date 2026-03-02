@@ -10,11 +10,11 @@ CORS(app)
 model = joblib.load("price_model.pkl")
 city_enc = joblib.load("city_encoder.pkl")
 furnish_enc = joblib.load("furnish_encoder.pkl")
-
+# load encoders for categorical features
 @app.route("/predict", methods=["POST"])
 def predict():
     data = request.get_json()
-
+# encode categorical features
     city = city_enc.transform([data["city"]])[0]
     furnishing = furnish_enc.transform([data["furnishing"]])[0]
 
@@ -29,11 +29,11 @@ def predict():
     ]])
 
     price = model.predict(features)[0]
-
+# return the predicted price and price per sqft
     return jsonify({
         "predicted_price": round(price,2),
         "price_per_sqft": round(price*100000/int(data["area_sqft"]),2)
     })
-
+# Run the Flask app
 if __name__ == "__main__":
     app.run(port=5000, debug=True)
